@@ -10,16 +10,17 @@ export default function Checkout({ auth, addresses = [] }) {
     const defaultAddr = addresses.find(a => a.is_default) || addresses[0] || {};
 
     const { data, setData, post, processing, errors } = useForm({
-        recipient_name: defaultAddr.recipient_name || auth?.user?.name || '',
-        phone: defaultAddr.phone || auth?.user?.whatsapp || '',
-        email: auth?.user?.email || '',
-        full_address: defaultAddr.full_address || '',
-        shipping_method: 'JNE Trucking / Kargo (Dropcore & Router) - Rp 35.000',
+        customer_name: defaultAddr.recipient_name || auth?.user?.name || '',
+        customer_phone: defaultAddr.phone || auth?.user?.whatsapp || '',
+        customer_email: auth?.user?.email || '',
+        shipping_address: defaultAddr.full_address || '',
+        shipping_courier: 'JNE Trucking / Kargo (Dropcore & Router)',
         payment_method: 'Transfer Bank BCA',
+        cart: cart,
+        subtotal: subtotal,
+        shipping_cost: 35000,
+        total_amount: subtotal + 35000,
     });
-
-    const shippingCost = 35000;
-    const grandTotal = subtotal + shippingCost;
 
     const formatRupiah = (val) => {
         return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val || 0);
@@ -27,11 +28,13 @@ export default function Checkout({ auth, addresses = [] }) {
 
     const submitCheckout = (e) => {
         e.preventDefault();
+        
         post('/checkout', {
             data: {
                 ...data,
-                cart_items: cart,
-                total_amount: grandTotal
+                cart: cart,
+                subtotal: subtotal,
+                total_amount: subtotal + 35000,
             }
         });
     };
@@ -71,41 +74,42 @@ export default function Checkout({ auth, addresses = [] }) {
                                     <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Penerima</label>
                                     <input 
                                         type="text" 
-                                        value={data.recipient_name} 
-                                        onChange={e => setData('recipient_name', e.target.value)} 
+                                        value={data.customer_name} 
+                                        onChange={e => setData('customer_name', e.target.value)} 
                                         className="w-full rounded-2xl border-slate-200 px-4 py-3 text-xs focus:border-sky-500 focus:ring-sky-500 font-medium"
                                     />
-                                    {errors.recipient_name && <div className="text-rose-500 mt-1 font-semibold">{errors.recipient_name}</div>}
+                                    {errors.customer_name && <div className="text-rose-500 mt-1 font-semibold">{errors.customer_name}</div>}
                                 </div>
                                 <div>
                                     <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">No. WhatsApp Aktif</label>
                                     <input 
                                         type="text" 
-                                        value={data.phone} 
-                                        onChange={e => setData('phone', e.target.value)} 
+                                        value={data.customer_phone} 
+                                        onChange={e => setData('customer_phone', e.target.value)} 
                                         className="w-full rounded-2xl border-slate-200 px-4 py-3 text-xs focus:border-sky-500 focus:ring-sky-500 font-medium"
                                     />
-                                    {errors.phone && <div className="text-rose-500 mt-1 font-semibold">{errors.phone}</div>}
+                                    {errors.customer_phone && <div className="text-rose-500 mt-1 font-semibold">{errors.customer_phone}</div>}
                                 </div>
                                 <div className="sm:col-span-2">
                                     <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">Email Tagihan Invoice</label>
                                     <input 
                                         type="email" 
-                                        value={data.email} 
-                                        onChange={e => setData('email', e.target.value)} 
+                                        value={data.customer_email} 
+                                        onChange={e => setData('customer_email', e.target.value)} 
                                         className="w-full rounded-2xl border-slate-200 px-4 py-3 text-xs focus:border-sky-500 focus:ring-sky-500 font-medium"
                                     />
+                                    {errors.customer_email && <div className="text-rose-500 mt-1 font-semibold">{errors.customer_email}</div>}
                                 </div>
                                 <div className="sm:col-span-2">
                                     <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">Alamat Lengkap Pengiriman</label>
                                     <textarea 
                                         rows="3" 
-                                        value={data.full_address} 
-                                        onChange={e => setData('full_address', e.target.value)} 
+                                        value={data.shipping_address} 
+                                        onChange={e => setData('shipping_address', e.target.value)} 
                                         placeholder="Nama jalan, gedung/patokan, RT/RW, Kecamatan, Kota, Kode Pos"
                                         className="w-full rounded-2xl border-slate-200 p-4 text-xs focus:border-sky-500 focus:ring-sky-500 font-medium"
                                     />
-                                    {errors.full_address && <div className="text-rose-500 mt-1 font-semibold">{errors.full_address}</div>}
+                                    {errors.shipping_address && <div className="text-rose-500 mt-1 font-semibold">{errors.shipping_address}</div>}
                                 </div>
                             </div>
                         </div>
@@ -120,13 +124,13 @@ export default function Checkout({ auth, addresses = [] }) {
                                 <div>
                                     <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">Pilih Layanan Ekspedisi (Packing Aman Termasuk)</label>
                                     <select 
-                                        value={data.shipping_method}
-                                        onChange={e => setData('shipping_method', e.target.value)}
+                                        value={data.shipping_courier}
+                                        onChange={e => setData('shipping_courier', e.target.value)}
                                         className="w-full rounded-2xl border-slate-200 px-4 py-3 text-xs focus:border-sky-500 focus:ring-sky-500 font-medium bg-white"
                                     >
-                                        <option>JNE Trucking / Kargo (Dropcore & Router) - Rp 35.000</option>
-                                        <option>Sentral Cargo Express - Rp 45.000</option>
-                                        <option>Pickup Langsung Gudang Bandung (Kopo/Cibaduyut) - Rp 0</option>
+                                        <option>JNE Trucking / Kargo (Dropcore & Router)</option>
+                                        <option>Sentral Cargo Express</option>
+                                        <option>Pickup Langsung Gudang Bandung (Kopo/Cibaduyut)</option>
                                     </select>
                                 </div>
 
@@ -173,11 +177,11 @@ export default function Checkout({ auth, addresses = [] }) {
                                 </div>
                                 <div className="flex justify-between text-slate-600">
                                     <span>Ongkos Kirim / Kargo:</span>
-                                    <span className="font-bold text-slate-900">{formatRupiah(shippingCost)}</span>
+                                    <span className="font-bold text-slate-900">{formatRupiah(35000)}</span>
                                 </div>
                                 <div className="flex justify-between text-slate-900 text-sm font-black pt-2 border-t border-slate-100">
                                     <span>Total Tagihan:</span>
-                                    <span className="text-sky-600">{formatRupiah(grandTotal)}</span>
+                                    <span className="text-sky-600">{formatRupiah(subtotal + 35000)}</span>
                                 </div>
                             </div>
 
@@ -185,9 +189,9 @@ export default function Checkout({ auth, addresses = [] }) {
                                 <button 
                                     type="submit" 
                                     disabled={processing}
-                                    className="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3.5 rounded-full flex items-center justify-center gap-2 text-xs uppercase tracking-wider shadow-lg shadow-sky-600/30 transition cursor-pointer"
+                                    className="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3.5 rounded-full flex items-center justify-center gap-2 text-xs uppercase tracking-wider shadow-lg shadow-sky-600/30 transition cursor-pointer disabled:opacity-50"
                                 >
-                                    Bayar & Proses Pesanan <ArrowRight className="w-4 h-4" />
+                                    {processing ? 'Memproses Pesanan...' : 'Bayar & Proses Pesanan'} <ArrowRight className="w-4 h-4" />
                                 </button>
                             </div>
                         </div>
