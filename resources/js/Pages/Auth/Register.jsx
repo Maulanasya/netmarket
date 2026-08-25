@@ -7,7 +7,7 @@ export default function Register({ auth }) {
     const { data, setData, post, processing, errors } = useForm({
         name: '',
         email: '',
-        whatsapp: '',
+        phone: '',
         password: '',
         password_confirmation: '',
     });
@@ -35,7 +35,10 @@ export default function Register({ auth }) {
 
                     <form onSubmit={submit} className="space-y-4 text-xs">
                         <div>
-                            <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Lengkap</label>
+                            <label className="font-bold text-slate-700 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                                <User className="w-3.5 h-3.5 text-slate-400" />
+                                <span>Nama Lengkap</span>
+                            </label>
                             <div className="relative">
                                 <input 
                                     type="text" 
@@ -43,6 +46,7 @@ export default function Register({ auth }) {
                                     onChange={e => setData('name', e.target.value)} 
                                     placeholder="Masukkan nama lengkap"
                                     className="w-full rounded-2xl border-slate-200 pl-4 pr-10 py-3 text-xs focus:border-sky-500 focus:ring-sky-500 font-medium"
+                                    required
                                 />
                                 <User className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
                             </div>
@@ -51,7 +55,10 @@ export default function Register({ auth }) {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">Email</label>
+                                <label className="font-bold text-slate-700 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                                    <Mail className="w-3.5 h-3.5 text-slate-400" />
+                                    <span>Email</span>
+                                </label>
                                 <div className="relative">
                                     <input 
                                         type="email" 
@@ -59,29 +66,38 @@ export default function Register({ auth }) {
                                         onChange={e => setData('email', e.target.value)} 
                                         placeholder="nama@email.com"
                                         className="w-full rounded-2xl border-slate-200 pl-4 pr-10 py-3 text-xs focus:border-sky-500 focus:ring-sky-500 font-medium"
+                                        required
                                     />
                                     <Mail className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
                                 </div>
                                 {errors.email && <div className="text-rose-500 mt-1 font-semibold">{errors.email}</div>}
                             </div>
                             <div>
-                                <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">No. WhatsApp</label>
+                                <label className="font-bold text-slate-700 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                                    <Phone className="w-3.5 h-3.5 text-slate-400" />
+                                    <span>No. WhatsApp</span>
+                                </label>
                                 <div className="relative">
                                     <input 
                                         type="text" 
-                                        value={data.whatsapp} 
-                                        onChange={e => setData('whatsapp', e.target.value)} 
+                                        maxLength="12"
+                                        value={data.phone} 
+                                        onChange={e => setData('phone', e.target.value)} 
                                         placeholder="081234567890"
                                         className="w-full rounded-2xl border-slate-200 pl-4 pr-10 py-3 text-xs focus:border-sky-500 focus:ring-sky-500 font-medium"
+                                        required
                                     />
                                     <Phone className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
                                 </div>
-                                {errors.whatsapp && <div className="text-rose-500 mt-1 font-semibold">{errors.whatsapp}</div>}
+                                {errors.phone && <div className="text-rose-500 mt-1 font-semibold">{errors.phone}</div>}
                             </div>
                         </div>
 
                         <div>
-                            <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">Kata Sandi</label>
+                            <label className="font-bold text-slate-700 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                                <Lock className="w-3.5 h-3.5 text-slate-400" />
+                                <span>Kata Sandi</span>
+                            </label>
                             <div className="relative">
                                 <input 
                                     type="password" 
@@ -89,6 +105,7 @@ export default function Register({ auth }) {
                                     onChange={e => setData('password', e.target.value)} 
                                     placeholder="••••••••"
                                     className="w-full rounded-2xl border-slate-200 pl-4 pr-10 py-3 text-xs focus:border-sky-500 focus:ring-sky-500 font-medium"
+                                    required
                                 />
                                 <Lock className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
                             </div>
@@ -96,7 +113,10 @@ export default function Register({ auth }) {
                         </div>
 
                         <div>
-                            <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">Ulangi Kata Sandi</label>
+                            <label className="font-bold text-slate-700 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                                <Lock className="w-3.5 h-3.5 text-slate-400" />
+                                <span>Ulangi Kata Sandi</span>
+                            </label>
                             <div className="relative">
                                 <input 
                                     type="password" 
@@ -104,6 +124,7 @@ export default function Register({ auth }) {
                                     onChange={e => setData('password_confirmation', e.target.value)} 
                                     placeholder="••••••••"
                                     className="w-full rounded-2xl border-slate-200 pl-4 pr-10 py-3 text-xs focus:border-sky-500 focus:ring-sky-500 font-medium"
+                                    required
                                 />
                                 <Lock className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
                             </div>

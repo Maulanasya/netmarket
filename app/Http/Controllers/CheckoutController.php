@@ -14,15 +14,15 @@ use Inertia\Response;
 class CheckoutController extends Controller
 {
     public function index(): Response
-    {
-        $addresses = Auth::check() 
-            ? UserAddress::where('user_id', Auth::id())->latest()->get()
-            : [];
+{
+    $addresses = Auth::check() 
+        ? UserAddress::where('user_id', Auth::id())->latest()->get()
+        : collect();
 
-        return Inertia::render('Storefront/Checkout', [
-            'savedAddresses' => $addresses,
-        ]);
-    }
+    return Inertia::render('Storefront/Checkout', [
+        'savedAddresses' => $addresses, 
+    ]);
+}
 
     public function store(Request $request)
     {

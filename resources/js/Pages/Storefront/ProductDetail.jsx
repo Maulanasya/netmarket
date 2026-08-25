@@ -1,49 +1,24 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
-import { ShoppingBag, Star, ShieldCheck, Truck, RotateCcw, ArrowLeft, Plus, Minus, CheckCircle2, ArrowRight } from 'lucide-react';
+import { ShoppingBag, Star, ShieldCheck, Truck, RotateCcw, ArrowLeft, Plus, Minus, ArrowRight } from 'lucide-react';
 import { useCart } from '@/Contexts/CartContext';
 import StorefrontLayout from '@/Layouts/StorefrontLayout';
 
 export default function ProductDetail({ auth, product }) {
     const { addToCart } = useCart();
     const [quantity, setQuantity] = useState(1);
-    const [showToast, setShowToast] = useState(false);
 
     const formatRupiah = (val) => {
         return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val || 0);
     };
 
     const handleAddToCart = () => {
-        if (!auth?.user) {
-            router.visit('/login');
-            return;
-        }
         addToCart(product, quantity);
-        setShowToast(true);
-        setTimeout(() => setShowToast(false), 4000);
     };
 
     return (
         <StorefrontLayout auth={auth} title={product.title} showLogoutButton={false}>
-            <div className="max-w-5xl mx-auto space-y-8 font-sans">
-                {showToast && (
-                    <div className="fixed bottom-8 right-8 z-[9999] animate-bounce-subtle">
-                        <div className="bg-[#0A1128] text-white px-5 py-4 rounded-[2rem] shadow-2xl border-2 border-sky-500/40 flex items-center gap-4 max-w-sm backdrop-blur-md">
-                            <img src={product.image_url} alt="" className="w-12 h-12 rounded-2xl object-cover border border-white/20 shrink-0" />
-                            <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-1.5 text-sky-400 text-xs font-bold uppercase tracking-wider">
-                                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> BERHASIL MASUK TROLI!
-                                </div>
-                                <div className="text-xs font-heading font-bold truncate text-white mt-0.5">{product.title}</div>
-                                <div className="text-[11px] text-slate-300">{quantity} item • {formatRupiah(product.price * quantity)}</div>
-                            </div>
-                            <Link href="/checkout" className="bg-[#0284C7] hover:bg-[#02689d] text-white text-xs font-extrabold px-4 py-2 rounded-full uppercase tracking-wider flex items-center gap-1">
-                                BAYAR <ArrowRight className="w-3 h-3" />
-                            </Link>
-                        </div>
-                    </div>
-                )}
-
+            <div className="max-w-5xl mx-auto space-y-8 font-sans relative">
                 <div className="mb-6">
                     <Link 
                         href="/" 

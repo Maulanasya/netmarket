@@ -1,13 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { MapPin, Truck, ArrowLeft, ArrowRight } from 'lucide-react';
+import { MapPin, Truck, ArrowLeft, ArrowRight, CheckCircle, QrCode, Banknote } from 'lucide-react';
 import { useCart } from '@/Contexts/CartContext';
 import StorefrontLayout from '@/Layouts/StorefrontLayout';
 
-export default function Checkout({ auth, addresses = [] }) {
-    const { cart, subtotal, totalCount } = useCart();
+export default function Checkout({ auth, savedAddresses = [] }) {
+    const { cart, subtotal, totalCount, clearCart } = useCart();
     
-    const defaultAddr = addresses.find(a => a.is_default) || addresses[0] || {};
+    const defaultAddr = savedAddresses.find(a => a.is_default) || savedAddresses[0] || {};
 
     const { data, setData, post, processing, errors } = useForm({
         customer_name: defaultAddr.recipient_name || auth?.user?.name || '',
@@ -26,6 +26,15 @@ export default function Checkout({ auth, addresses = [] }) {
         return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val || 0);
     };
 
+    const handleSelectAddress = (addr) => {
+        setData(prev => ({
+            ...prev,
+            customer_name: addr.recipient_name,
+            customer_phone: addr.phone,
+            shipping_address: `${addr.full_address}${addr.city ? `, Kota/Kab: ${addr.city}` : ''}${addr.postal_code ? ` (Kode Pos: ${addr.postal_code})` : ''}`
+        }));
+    };
+
     const submitCheckout = (e) => {
         e.preventDefault();
         
@@ -35,9 +44,16 @@ export default function Checkout({ auth, addresses = [] }) {
                 cart: cart,
                 subtotal: subtotal,
                 total_amount: subtotal + 35000,
+            },
+            onSuccess: () => {
+                if (typeof clearCart === 'function') {
+                    clearCart();
+                }
             }
         });
     };
+
+    const totalTagihan = subtotal + 35000;
 
     return (
         <StorefrontLayout auth={auth} title="Checkout Pengiriman" showCartButton={false} showLogoutButton={false}>
@@ -60,7 +76,7 @@ export default function Checkout({ auth, addresses = [] }) {
 
                 <form onSubmit={submitCheckout} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                     <div className="lg:col-span-8 space-y-6">
-                        <div className="bg-white rounded-[2rem] p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+                        <div className="bg-white rounded-[2rem] p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
                             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                                 <div className="flex items-center gap-2">
                                     <MapPin className="w-5 h-5 text-sky-600" />
@@ -69,7 +85,39 @@ export default function Checkout({ auth, addresses = [] }) {
                                 <Link href="/profile" className="text-xs text-sky-600 hover:underline font-bold">+ Kelola Buku Alamat</Link>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                            {savedAddresses.length > 0 && (
+                                <div className="space-y-2">
+                                    <label className="block font-bold text-slate-700 uppercase tracking-wider text-xs">Pilih dari Buku Alamat Tersimpan:</label>
+                                    <div className="grid grid-cols-1 gap-2.5">
+                                        {savedAddresses.map((addr) => {
+                                            const isSelected = data.shipping_address.includes(addr.full_address);
+                                            return (
+                                                <div 
+                                                    key={addr.id} 
+                                                    onClick={() => handleSelectAddress(addr)}
+                                                    className={`p-4 rounded-2xl border text-xs transition cursor-pointer flex items-start justify-between gap-3 ${isSelected ? 'border-sky-500 bg-sky-50/60 shadow-xs' : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100'}`}
+                                                >
+                                                    <div>
+                                                        <div className="font-bold text-slate-900 flex items-center gap-2 mb-1">
+                                                            {addr.recipient_name} ({addr.phone})
+                                                            {addr.is_default && <span className="bg-sky-600 text-white text-[9px] px-2 py-0.5 rounded-full uppercase">Utama</span>}
+                                                        </div>
+                                                        <p className="text-slate-600 leading-relaxed">{addr.full_address}</p>
+                                                        {addr.city && (
+                                                            <p className="text-slate-500 mt-1 font-medium">
+                                                                Kota/Kab: {addr.city} {addr.postal_code && `(Kode Pos: ${addr.postal_code})`}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                    {isSelected && <CheckCircle className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-2">
                                 <div>
                                     <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Penerima</label>
                                     <input 
@@ -149,6 +197,32 @@ export default function Checkout({ auth, addresses = [] }) {
                                         ))}
                                     </div>
                                 </div>
+
+                                {data.payment_method === 'QRIS (Semua E-Wallet)' && (
+                                    <div className="p-5 rounded-2xl bg-sky-50/50 border border-sky-200 flex flex-col items-center text-center space-y-3 animate-fade-in">
+                                        <div className="flex items-center gap-2 text-sky-800 font-bold">
+                                            <QrCode className="w-5 h-5 text-sky-600" />
+                                            <span>Scan QR Code QRIS untuk Pembayaran</span>
+                                        </div>
+                                        <div className="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 inline-block">
+                                            <img 
+                                                src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=NETMARKET-QRIS-PAYMENT" 
+                                                alt="QRIS QR Code" 
+                                                className="w-40 h-40 object-contain mx-auto"
+                                            />
+                                        </div>
+                                        <p className="text-[11px] text-slate-500">Scan menggunakan GoPay, OVO, DANA, BCA Mobile, atau ShopeePay.</p>
+                                    </div>
+                                )}
+
+                                {data.payment_method === 'Cash On Delivery (COD)' && (
+                                    <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 flex items-center gap-3 animate-fade-in text-amber-900">
+                                        <Banknote className="w-6 h-6 text-amber-600 shrink-0" />
+                                        <div className="text-xs font-semibold">
+                                            Tolong siapkan uang sejumlah <strong className="text-amber-950 underline">{formatRupiah(totalTagihan)}</strong> saat kurir tiba di lokasi.
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -181,7 +255,7 @@ export default function Checkout({ auth, addresses = [] }) {
                                 </div>
                                 <div className="flex justify-between text-slate-900 text-sm font-black pt-2 border-t border-slate-100">
                                     <span>Total Tagihan:</span>
-                                    <span className="text-sky-600">{formatRupiah(subtotal + 35000)}</span>
+                                    <span className="text-sky-600">{formatRupiah(totalTagihan)}</span>
                                 </div>
                             </div>
 

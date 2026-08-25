@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\UserAddress;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+
 
 class AddressController extends Controller
 {
@@ -21,7 +23,6 @@ class AddressController extends Controller
 
         $userId = Auth::id();
 
-        // Jika diset default atau ini alamat pertama, jadikan default
         $isFirst = UserAddress::where('user_id', $userId)->count() === 0;
         $isDefault = $request->boolean('is_default') || $isFirst;
 
@@ -77,4 +78,19 @@ class AddressController extends Controller
         UserAddress::where('user_id', Auth::id())->where('id', $id)->delete();
         return redirect()->back()->with('success', 'Alamat berhasil dihapus.');
     }
+
+
+public function create()
+{
+    return Inertia::render('Profile/AddressForm');
+}
+
+public function edit($id)
+{
+    $address = UserAddress::where('user_id', Auth::id())->findOrFail($id);
+
+    return Inertia::render('Profile/AddressForm', [
+        'address' => $address
+    ]);
+}
 }
