@@ -24,7 +24,14 @@ import {
 } from 'lucide-react';
 import { useCart } from '@/Contexts/CartContext';
 
-export default function Home({ auth, categories = [], flashSaleProducts = [], featuredProducts = [], allProducts = [] }) {
+export default function Home({ 
+    auth, 
+    categories = [], 
+    sliderProducts = [],
+    flashSaleProducts = [], 
+    featuredProducts = [], 
+    allProducts = [] 
+}) {
     const { totalCount, subtotal } = useCart();
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('all');
@@ -32,8 +39,8 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
 
     const isAdmin = auth?.user?.role === 'admin';
 
-    // Data slider banner utama
-    const heroSlides = [
+    // Fallback data jika sliderProducts belum terisi dari backend
+    const defaultSlides = [
         {
             tag: 'CORE TRANSCEIVER 2026',
             title: 'HTB GIGABIT 4 FO + 2 LAN',
@@ -51,22 +58,42 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
             slug: 'mikrotik-hex-rb750gr3'
         }
     ];
-    
-    const [currentSlide, setCurrentSlide] = useState(0);
-
-    // Efek transisi otomatis untuk slider hero
-    useEffect(() => {
-        const slideInterval = setInterval(() => {
-            setCurrentSlide(prev => (prev === heroSlides.length - 1 ? 0 : prev + 1));
-        }, 4000);
-
-        return () => clearInterval(slideInterval);
-    }, [heroSlides.length]);
 
     // Format angka ke mata uang Rupiah
     const formatRupiah = (val) => {
         return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val || 0);
     };
+
+    // Mapping 2 produk terlaris dari backend ke format tampilan slider
+    const dynamicSlides = (sliderProducts.length > 0 ? sliderProducts.slice(0, 2) : featuredProducts.slice(0, 2)).map((p) => {
+        const lowestPrice = p.variants && p.variants.length > 0 
+            ? Math.min(...p.variants.map(v => Number(v.price))) 
+            : p.price;
+
+        return {
+            tag: p.category?.name ? p.category.name.toUpperCase() : 'PRODUK UNGGULAN',
+            title: p.title,
+            priceTag: formatRupiah(lowestPrice),
+            desc: p.description || 'Perangkat jaringan berkualitas tinggi dengan performa handal dan stabil.',
+            img: p.image_url || 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=1000&q=80',
+            slug: p.slug
+        };
+    });
+
+    // Gunakan slide dinamis jika ada, jika tidak gunakan defaultSlides
+    const activeHeroSlides = dynamicSlides.length > 0 ? dynamicSlides : defaultSlides;
+    
+    const [currentSlide, setCurrentSlide] = useState(0);
+
+    // Efek transisi otomatis untuk slider hero setiap 5 detik
+    useEffect(() => {
+        if (activeHeroSlides.length <= 1) return;
+        const slideInterval = setInterval(() => {
+            setCurrentSlide(prev => (prev === activeHeroSlides.length - 1 ? 0 : prev + 1));
+        }, 5000);
+
+        return () => clearInterval(slideInterval);
+    }, [activeHeroSlides.length]);
 
     // Handler proses keluar sesi (logout)
     const handleLogout = () => {
@@ -125,7 +152,7 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
                             <div className="flex items-center gap-2 font-sans">
                                 {isAdmin && (
                                     <Link href="/admin/dashboard" className="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase flex items-center gap-1 shadow-sm">
-                                        <ShieldAlert className="w-3 h-3" /> Admin
+                                        <ShieldAlert className="w-3.5 h-3.5" /> Admin
                                     </Link>
                                 )}
 
@@ -257,7 +284,7 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
                 )}
             </header>
 
-            {/* Bagian Hero & Banner Slider */}
+            {/* Bagian Hero & Banner Slider 2 Produk Terlaris */}
             <div className="bg-gradient-to-b from-[#0A1128] via-[#101F42] to-[#0A1128] text-white pt-24 pb-28 sm:pb-36 lg:pb-44 relative overflow-hidden">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-30">
                     <div className="hidden md:flex items-center justify-center gap-8 text-xs font-heading font-bold uppercase tracking-wider text-slate-300 pt-2 mb-4">
@@ -286,32 +313,32 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
                             className="flex transition-transform duration-700 ease-in-out h-full"
                             style={{ transform: `translateX(-${currentSlide * 100}%)` }}
                         >
-                            {heroSlides.map((slide, index) => (
+                            {activeHeroSlides.map((slide, index) => (
                                 <div key={index} className="w-full shrink-0 flex flex-col md:flex-row items-center justify-between gap-8 p-8 sm:p-12 lg:p-16 bg-gradient-to-r from-transparent to-[#101F42]/60">
                                     <div className="max-w-xl z-10 text-center md:text-left">
                                         <span className="inline-block bg-sky-600 text-white text-[10px] font-bold px-2.5 py-1 rounded uppercase tracking-wider mb-4 font-sans shadow-sm">
                                             {slide.tag}
                                         </span>
-                                        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-black text-white leading-tight mb-3">
+                                        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-black text-white leading-tight mb-3 uppercase">
                                             {slide.title}
                                         </h1>
                                         <div className="text-2xl sm:text-3xl font-extrabold text-sky-400 mb-4 tracking-tight font-sans">
                                             {slide.priceTag}
                                         </div>
-                                        <p className="text-slate-400 text-xs sm:text-sm leading-relaxed mb-8 max-w-md font-sans mx-auto md:mx-0">
+                                        <p className="text-slate-400 text-xs sm:text-sm leading-relaxed mb-8 max-w-md font-sans mx-auto md:mx-0 line-clamp-3">
                                             {slide.desc}
                                         </p>
                                         <div className="flex items-center justify-center md:justify-start gap-3 font-sans">
                                             <Link href={`/product/${slide.slug}`} className="bg-sky-600 hover:bg-sky-500 text-white font-bold px-6 py-3 rounded-xl text-xs uppercase tracking-wider transition duration-300 hover:scale-105 shadow-md shadow-sky-600/30">
                                                 Beli Sekarang
                                             </Link>
-                                            <a href="#katalog" onClick={(e) => handleSmoothScroll(e, '#katalog')} className="bg-slate-800 hover:bg-slate-700 text-white font-bold px-6 py-3 rounded-xl text-xs uppercase tracking-wider transition duration-300">
+                                            <Link href={`/product/${slide.slug}`} className="bg-slate-800 hover:bg-slate-700 text-white font-bold px-6 py-3 rounded-xl text-xs uppercase tracking-wider transition duration-300">
                                                 Lihat Detail
-                                            </a>
+                                            </Link>
                                         </div>
                                     </div>
 
-                                    <div className="relative w-full max-w-sm lg:max-w-md z-10 hidden sm:block">
+                                    <div className="relative w-full max-w-sm lg:max-w-md z-10 hidden sm:block shrink-0">
                                         <img 
                                             src={slide.img} 
                                             alt={slide.title} 
@@ -322,21 +349,25 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
                             ))}
                         </div>
 
+                        {/* Tombol Panah Navigasi Slider */}
                         <button 
-                            onClick={() => setCurrentSlide(prev => prev === 0 ? heroSlides.length - 1 : prev - 1)} 
-                            className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 hover:bg-sky-600 text-white flex items-center justify-center backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 cursor-pointer shadow-lg"
+                            onClick={() => setCurrentSlide(prev => prev === 0 ? activeHeroSlides.length - 1 : prev - 1)} 
+                            className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 hover:bg-sky-600 text-white flex items-center justify-center backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 cursor-pointer shadow-lg z-20"
+                            aria-label="Slide sebelumnya"
                         >
                             <ChevronLeft className="w-5 h-5" />
                         </button>
                         <button 
-                            onClick={() => setCurrentSlide(prev => prev === heroSlides.length - 1 ? 0 : prev + 1)} 
-                            className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 hover:bg-sky-600 text-white flex items-center justify-center backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 cursor-pointer shadow-lg"
+                            onClick={() => setCurrentSlide(prev => prev === activeHeroSlides.length - 1 ? 0 : prev + 1)} 
+                            className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 hover:bg-sky-600 text-white flex items-center justify-center backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 cursor-pointer shadow-lg z-20"
+                            aria-label="Slide berikutnya"
                         >
                             <ChevronRight className="w-5 h-5" />
                         </button>
 
+                        {/* Indikator Titik (Dots) */}
                         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20">
-                            {heroSlides.map((_, idx) => (
+                            {activeHeroSlides.map((_, idx) => (
                                 <button
                                     key={idx}
                                     onClick={() => setCurrentSlide(idx)}
@@ -660,7 +691,7 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
                     </div>
                 </div>
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 border-t border-slate-800 text-center text-slate-500 text-[11px]">
-                    © 2026 NetMarket Hardware Network. Maulanasya.
+                    © 2026 NetMarket Hardware Network.
                 </div>
             </footer>
         </div>

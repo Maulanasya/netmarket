@@ -14,7 +14,20 @@ class StorefrontController extends Controller
      */
     public function index(): Response
     {
+        // 2 produk unggulan / terlaris untuk slider utama
+        $sliderProducts = Product::where('is_featured', true)
+            ->with(['category', 'variants'])
+            ->orderBy('reviews_count', 'desc')
+            ->take(2)
+            ->get();
+
+        // Fallback jika belum ada yang di-featured, 2 produk teratas
+        if ($sliderProducts->isEmpty()) {
+            $sliderProducts = Product::with(['category', 'variants'])->take(2)->get();
+        }
+
         return Inertia::render('Storefront/Home', [
+            'sliderProducts' => $sliderProducts,
             'categories' => Category::all(),
             'flashSaleProducts' => Product::where('is_flash_sale', true)->with(['category', 'variants'])->get(),
             'featuredProducts' => Product::where('is_featured', true)->with(['category', 'variants'])->get(),
@@ -27,12 +40,10 @@ class StorefrontController extends Controller
      */
     public function show(string $slug): Response
     {
-        // Ambil data produk berdasarkan slug lengkap dengan relasi kategori, varian, dan ulasan beserta data user-nya
         $product = Product::where('slug', $slug)
             ->with(['category', 'variants', 'reviews.user'])
             ->firstOrFail();
 
-        // Ambil produk terkait dalam kategori yang sama (maksimal 4 item)
         $relatedProducts = Product::where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
             ->with(['category', 'variants'])

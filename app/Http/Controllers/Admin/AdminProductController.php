@@ -47,6 +47,7 @@ class AdminProductController extends Controller
             'image_url' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'description' => 'nullable|string',
+            'specs' => 'nullable',
             'variants' => 'nullable|array',
             'variants.*.variant_name' => 'required_with:variants|string',
             'variants.*.price' => 'required_with:variants|numeric',
@@ -65,9 +66,14 @@ class AdminProductController extends Controller
         $imageUrl = $request->image_url;
         if ($request->hasFile('image')) {
             $file = $request->file('image');
-            $filename = time() . '_' . $file->getClientOriginalName();
+            $filename = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->getClientOriginalExtension();
             $file->move(public_path('storage/products'), $filename);
             $imageUrl = '/storage/products/' . $filename;
+        }
+
+        // Decode specs jika dikirim dalam bentuk JSON string dari FormData
+        if (isset($validated['specs']) && is_string($validated['specs'])) {
+            $validated['specs'] = json_decode($validated['specs'], true);
         }
 
         $validated['image_url'] = $imageUrl;
@@ -103,6 +109,7 @@ class AdminProductController extends Controller
             'image_url' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'description' => 'nullable|string',
+            'specs' => 'nullable',
             'variants' => 'nullable|array',
             'variants.*.variant_name' => 'required_with:variants|string',
             'variants.*.price' => 'required_with:variants|numeric',
@@ -112,7 +119,7 @@ class AdminProductController extends Controller
         $hasVariants = $request->has('variants') && collect($request->variants)->filter(fn($v) => !empty($v['variant_name']))->count() > 0;
 
         if ($hasVariants) {
-            $validated['price'] = null;
+            $validated['price'] = null; 
             $validated['stock'] = collect($request->variants)->sum('stock');
         }
 
@@ -123,6 +130,11 @@ class AdminProductController extends Controller
             $filename = time() . '_' . $file->getClientOriginalName();
             $file->move(public_path('storage/products'), $filename);
             $imageUrl = '/storage/products/' . $filename;
+        }
+
+        // Decode specs jika dikirim dalam bentuk JSON string dari FormData
+        if (isset($validated['specs']) && is_string($validated['specs'])) {
+            $validated['specs'] = json_decode($validated['specs'], true);
         }
 
         $validated['image_url'] = $imageUrl;

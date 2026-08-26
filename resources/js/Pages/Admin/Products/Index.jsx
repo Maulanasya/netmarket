@@ -16,7 +16,8 @@ import {
     Link as LinkIcon, 
     Upload, 
     Layers, 
-    AlertTriangle 
+    AlertTriangle,
+    Sliders
 } from 'lucide-react';
 
 export default function Index({ products = [], categories = [] }) {
@@ -39,6 +40,12 @@ export default function Index({ products = [], categories = [] }) {
         image: null,
         description: '',
         variants: [],
+        specs: {
+            Port: '',
+            Distance: '',
+            Wavelength: '',
+            Speed: ''
+        }
     };
 
     const [form, setForm] = useState(initialFormState);
@@ -64,6 +71,23 @@ export default function Index({ products = [], categories = [] }) {
         setEditingProduct(product);
         const isUrlImage = product.image_url && product.image_url.startsWith('http');
         setUseUrl(isUrlImage || !product.image_url);
+
+        // Parsing specs jika bentuknya masih string JSON
+        let productSpecs = { Port: '', Distance: '', Wavelength: '', Speed: '' };
+        if (product.specs) {
+            try {
+                const parsed = typeof product.specs === 'string' ? JSON.parse(product.specs) : product.specs;
+                productSpecs = {
+                    Port: parsed.Port || parsed.PORT || parsed.port || '',
+                    Distance: parsed.Distance || parsed.DISTANCE || parsed.distance || '',
+                    Wavelength: parsed.Wavelength || parsed.WAVELENGTH || parsed.wavelength || '',
+                    Speed: parsed.Speed || parsed.SPEED || parsed.speed || ''
+                };
+            } catch (e) {
+                console.error("Gagal parsing specs:", e);
+            }
+        }
+
         setForm({
             category_id: product.category_id,
             title: product.title,
@@ -75,6 +99,7 @@ export default function Index({ products = [], categories = [] }) {
             image: null,
             description: product.description || '',
             variants: product.variants || [],
+            specs: productSpecs
         });
         setShowModal(true);
     };
@@ -100,6 +125,9 @@ export default function Index({ products = [], categories = [] }) {
 
         formData.append('original_price', form.original_price || '');
         formData.append('description', form.description || '');
+
+        // Kirim spesifikasi teknis sebagai JSON string atau object
+        formData.append('specs', JSON.stringify(form.specs));
 
         // Lampirkan data varian jika ada
         form.variants.forEach((v, index) => {
@@ -285,7 +313,6 @@ export default function Index({ products = [], categories = [] }) {
                                             <td className="p-4 font-bold">
                                                 {p.stock <= 5 ? (
                                                     <span className="inline-flex items-center gap-1.5 bg-rose-50 text-rose-600 border border-rose-200 px-3 py-1 rounded-full text-[11px]">
-                                                        <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
                                                         {p.stock} Unit (Menipis!)
                                                     </span>
                                                 ) : (
@@ -315,13 +342,14 @@ export default function Index({ products = [], categories = [] }) {
                             <h2 className="text-sm font-heading font-bold uppercase text-slate-900">{editingProduct ? 'Edit Perangkat' : 'Tambah Perangkat'}</h2>
                             <button onClick={() => setShowModal(false)} className="cursor-pointer"><X className="w-5 h-5 text-slate-400" /></button>
                         </div>
-                        <form onSubmit={handleSubmit} className="space-y-3 text-xs">
+                        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
                             <div>
                                 <label className="font-bold uppercase mb-1 text-slate-700 flex items-center gap-1.5">
                                     <span>Nama Perangkat</span>
                                 </label>
                                 <input required type="text" value={form.title} onChange={e => setForm({...form, title: e.target.value})} className="w-full rounded-2xl border-slate-300 text-xs focus:border-sky-500 px-4 py-2.5 font-medium" />
                             </div>
+                            
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
                                     <label className="font-bold uppercase mb-1 text-slate-700 flex items-center gap-1.5">
@@ -345,6 +373,7 @@ export default function Index({ products = [], categories = [] }) {
                                     />
                                 </div>
                             </div>
+
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
                                     <label className="font-bold uppercase mb-1 text-slate-700 flex items-center gap-1.5">
@@ -432,6 +461,56 @@ export default function Index({ products = [], categories = [] }) {
                                 )}
                             </div>
 
+                            {/* Spesifikasi Teknis (Port, Distance, Wavelength, Speed) */}
+                            <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2.5">
+                                <label className="font-bold uppercase text-slate-700 text-xs flex items-center gap-1.5">
+                                    <Sliders className="w-3.5 h-3.5 text-sky-600" />
+                                    <span>Spesifikasi Teknis</span>
+                                </label>
+                                <div className="grid grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label className="font-semibold text-slate-600 text-[10px] block mb-1">PORT</label>
+                                        <input 
+                                            type="text" 
+                                            placeholder="Cth: 4x SC + 2x RJ45" 
+                                            value={form.specs?.Port || ''} 
+                                            onChange={e => setForm({...form, specs: { ...form.specs, Port: e.target.value }})} 
+                                            className="w-full rounded-xl border-slate-300 text-xs px-3 py-2 bg-white font-medium focus:border-sky-500" 
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="font-semibold text-slate-600 text-[10px] block mb-1">DISTANCE</label>
+                                        <input 
+                                            type="text" 
+                                            placeholder="Cth: Up to 20KM" 
+                                            value={form.specs?.Distance || ''} 
+                                            onChange={e => setForm({...form, specs: { ...form.specs, Distance: e.target.value }})} 
+                                            className="w-full rounded-xl border-slate-300 text-xs px-3 py-2 bg-white font-medium focus:border-sky-500" 
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="font-semibold text-slate-600 text-[10px] block mb-1">WAVELENGTH</label>
+                                        <input 
+                                            type="text" 
+                                            placeholder="Cth: TX 1310 / RX 1550nm" 
+                                            value={form.specs?.Wavelength || ''} 
+                                            onChange={e => setForm({...form, specs: { ...form.specs, Wavelength: e.target.value }})} 
+                                            className="w-full rounded-xl border-slate-300 text-xs px-3 py-2 bg-white font-medium focus:border-sky-500" 
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="font-semibold text-slate-600 text-[10px] block mb-1">SPEED</label>
+                                        <input 
+                                            type="text" 
+                                            placeholder="Cth: 10/100/1000 Mbps" 
+                                            value={form.specs?.Speed || ''} 
+                                            onChange={e => setForm({...form, specs: { ...form.specs, Speed: e.target.value }})} 
+                                            className="w-full rounded-xl border-slate-300 text-xs px-3 py-2 bg-white font-medium focus:border-sky-500" 
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
                             {/* Kelola Varian Produk */}
                             <div className="space-y-2 pt-2 border-t border-slate-100">
                                 <div className="flex items-center justify-between">
@@ -505,6 +584,7 @@ export default function Index({ products = [], categories = [] }) {
                                 </label>
                                 <textarea rows={3} value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="w-full rounded-2xl border-slate-300 text-xs focus:border-sky-500 p-3 font-medium" />
                             </div>
+
                             <div className="flex justify-end gap-2 pt-3 border-t">
                                 <button type="button" onClick={() => setShowModal(false)} className="px-4 py-2 font-semibold text-slate-500 cursor-pointer">Batal</button>
                                 <button type="submit" className="bg-sky-600 hover:bg-sky-500 text-white font-bold px-6 py-2.5 rounded-full uppercase cursor-pointer">{editingProduct ? 'Simpan' : 'Tambah'}</button>

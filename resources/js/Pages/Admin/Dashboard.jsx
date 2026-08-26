@@ -275,9 +275,18 @@ export default function Dashboard({ totalRevenue, totalOrders, totalProducts, re
 
                         {/* Kotak Input Nomor Resi Pengiriman */}
                         <div className="bg-sky-50 p-4 rounded-2xl border border-sky-100 space-y-2">
-                            <label className="block text-xs font-bold text-sky-900 uppercase tracking-wider flex items-center gap-1.5">
-                                {selectedOrder.tracking_number ? <Lock className="w-3.5 h-3.5 text-emerald-600" /> : <Truck className="w-3.5 h-3.5 text-sky-600" />}
-                                <span>Nomor Resi Pengiriman {selectedOrder.tracking_number && <span className="text-emerald-600 font-normal">(Terkunci / Sudah Terisi)</span>}</span>
+                            <label className="flex items-center gap-1.5 text-xs font-bold text-sky-900 uppercase tracking-wider">
+                                {selectedOrder.tracking_number ? (
+                                    <Lock className="w-3.5 h-3.5 text-emerald-600" />
+                                ) : (
+                                    <Truck className="w-3.5 h-3.5 text-sky-600" />
+                                )}
+                                <span>
+                                    Nomor Resi Pengiriman{' '}
+                                    {selectedOrder.tracking_number && (
+                                        <span className="text-emerald-600 font-normal">(Terkunci / Sudah Terisi)</span>
+                                    )}
+                                </span>
                             </label>
                             <div className="flex gap-2">
                                 <input 

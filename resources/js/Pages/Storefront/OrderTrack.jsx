@@ -1,9 +1,20 @@
 import React from 'react';
 import { Head, Link } from '@inertiajs/react';
-import { Truck, ArrowLeft, MapPin, Package, CreditCard, Clock, CheckCircle } from 'lucide-react';
+import { 
+    Truck, 
+    ArrowLeft, 
+    MapPin, 
+    Package, 
+    CreditCard, 
+    Clock, 
+    CheckCircle, 
+    Navigation, 
+    Receipt 
+} from 'lucide-react';
 import StorefrontLayout from '@/Layouts/StorefrontLayout';
 
 export default function OrderTrack({ auth, order }) {
+    // Format angka ke mata uang Rupiah
     const formatRupiah = (val) => {
         return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val || 0);
     };
@@ -11,6 +22,8 @@ export default function OrderTrack({ auth, order }) {
     return (
         <StorefrontLayout auth={auth} title={`Lacak Pesanan #${order.id}`} showCartButton={false} showLogoutButton={false}>
             <div className="max-w-4xl mx-auto space-y-6 font-sans">
+                
+                {/* Navigasi Kembali ke Daftar Pesanan */}
                 <div className="mb-2">
                     <Link 
                         href="/my-orders" 
@@ -21,7 +34,10 @@ export default function OrderTrack({ auth, order }) {
                     </Link>
                 </div>
 
+                {/* Kontainer Utama Pelacakan */}
                 <div className="bg-white rounded-[2rem] p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+                    
+                    {/* Header Informasi ID Order */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
                         <div>
                             <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">Live Tracking Kurir Kargo</div>
@@ -31,10 +47,12 @@ export default function OrderTrack({ auth, order }) {
                             </h1>
                         </div>
                         <div className="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 px-4 py-1.5 rounded-full text-xs font-bold">
-                            <span className="w-2 h-2 rounded-full bg-blue-600" /> Kurir Menuju Lokasi Anda
+                            <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" /> 
+                            <span>Kurir Menuju Lokasi Anda</span>
                         </div>
                     </div>
 
+                    {/* Peta Integrasi Google Maps */}
                     <div className="relative w-full h-72 bg-slate-100 rounded-3xl overflow-hidden shadow-inner border border-slate-200">
                         <iframe
                             title="Google Maps Alamat Tujuan"
@@ -47,6 +65,7 @@ export default function OrderTrack({ auth, order }) {
                         />
                     </div>
 
+                    {/* Kotak Informasi Ringkas Pengiriman */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                         <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-1">
                             <div className="flex items-center gap-1.5 text-slate-400 uppercase font-bold text-[10px]">
@@ -71,9 +90,11 @@ export default function OrderTrack({ auth, order }) {
                         </div>
                     </div>
 
+                    {/* Rincian Produk Pesanan */}
                     <div className="space-y-3 pt-4 border-t border-slate-100">
                         <div className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                            <Package className="w-4 h-4 text-sky-600" /> Rincian Produk Pesanan
+                            <Package className="w-4 h-4 text-sky-600" /> 
+                            <span>Rincian Produk Pesanan</span>
                         </div>
                         <div className="space-y-2">
                             {order.order_items && order.order_items.map(item => (
@@ -89,12 +110,16 @@ export default function OrderTrack({ auth, order }) {
                             ))}
                         </div>
 
+                        {/* Metode Pembayaran & Total Tagihan */}
                         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pt-3 px-1 text-xs font-bold text-slate-700 border-t border-slate-100">
                             <div className="flex items-center gap-1.5">
                                 <CreditCard className="w-4 h-4 text-slate-500" />
                                 <span>Metode Pembayaran: <span className="text-sky-600 font-normal">{order.payment_method}</span></span>
                             </div>
-                            <span className="text-sm font-black text-slate-900">Total Tagihan: <span className="text-sky-600">{formatRupiah(order.total_amount)}</span></span>
+                            <span className="text-sm font-black text-slate-900 flex items-center gap-1.5">
+                                <Receipt className="w-4 h-4 text-sky-600" />
+                                <span>Total Tagihan: <span className="text-sky-600">{formatRupiah(order.total_amount)}</span></span>
+                            </span>
                         </div>
                     </div>
                 </div>

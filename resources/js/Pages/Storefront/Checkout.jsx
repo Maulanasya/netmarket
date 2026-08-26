@@ -1,14 +1,27 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { MapPin, Truck, ArrowLeft, ArrowRight, CheckCircle, QrCode, Banknote } from 'lucide-react';
+import { 
+    MapPin, 
+    Truck, 
+    ArrowLeft, 
+    ArrowRight, 
+    CheckCircle, 
+    QrCode, 
+    Banknote, 
+    ShieldCheck, 
+    CreditCard, 
+    Package 
+} from 'lucide-react';
 import { useCart } from '@/Contexts/CartContext';
 import StorefrontLayout from '@/Layouts/StorefrontLayout';
 
 export default function Checkout({ auth, savedAddresses = [] }) {
-    const { cart, subtotal, totalCount, clearCart } = useCart();
+    const { cart, subtotal, clearCart } = useCart();
     
+    // Inisialisasi alamat default dari buku alamat pengguna
     const defaultAddr = savedAddresses.find(a => a.is_default) || savedAddresses[0] || {};
 
+    // Form handling menggunakan Inertia useForm
     const { data, setData, post, processing, errors } = useForm({
         customer_name: defaultAddr.recipient_name || auth?.user?.name || '',
         customer_phone: defaultAddr.phone || auth?.user?.whatsapp || '',
@@ -22,10 +35,12 @@ export default function Checkout({ auth, savedAddresses = [] }) {
         total_amount: subtotal + 35000,
     });
 
+    // Format angka ke mata uang Rupiah
     const formatRupiah = (val) => {
         return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val || 0);
     };
 
+    // Handler pemilihan alamat dari daftar buku alamat tersimpan
     const handleSelectAddress = (addr) => {
         setData(prev => ({
             ...prev,
@@ -35,6 +50,7 @@ export default function Checkout({ auth, savedAddresses = [] }) {
         }));
     };
 
+    // Handler pengiriman data checkout ke server
     const submitCheckout = (e) => {
         e.preventDefault();
         
@@ -58,6 +74,8 @@ export default function Checkout({ auth, savedAddresses = [] }) {
     return (
         <StorefrontLayout auth={auth} title="Checkout Pengiriman" showCartButton={false} showLogoutButton={false}>
             <div className="max-w-5xl mx-auto space-y-8 font-sans">
+                
+                {/* Navigasi & Judul Halaman */}
                 <div>
                     <div className="mb-6">
                         <Link 
@@ -71,11 +89,14 @@ export default function Checkout({ auth, savedAddresses = [] }) {
                     <h1 className="text-xl sm:text-2xl font-heading font-black text-slate-900 uppercase tracking-tight mt-2">
                         Pengiriman & Pembayaran Hardware
                     </h1>
-                    <p className="text-xs text-slate-500">Lengkapi alamat instalasi dan kurir bergaransi.</p>
+                    <p className="text-xs text-slate-500">Lengkapi alamat instalasi dan pilih kurir bergaransi resmi.</p>
                 </div>
 
+                {/* Form Utama Checkout */}
                 <form onSubmit={submitCheckout} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                     <div className="lg:col-span-8 space-y-6">
+                        
+                        {/* Bagian 1: Alamat Penerima */}
                         <div className="bg-white rounded-[2rem] p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
                             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                                 <div className="flex items-center gap-2">
@@ -85,6 +106,7 @@ export default function Checkout({ auth, savedAddresses = [] }) {
                                 <Link href="/profile" className="text-xs text-sky-600 hover:underline font-bold">+ Kelola Buku Alamat</Link>
                             </div>
 
+                            {/* Pilihan Buku Alamat Tersimpan */}
                             {savedAddresses.length > 0 && (
                                 <div className="space-y-2">
                                     <label className="block font-bold text-slate-700 uppercase tracking-wider text-xs">Pilih dari Buku Alamat Tersimpan:</label>
@@ -95,11 +117,13 @@ export default function Checkout({ auth, savedAddresses = [] }) {
                                                 <div 
                                                     key={addr.id} 
                                                     onClick={() => handleSelectAddress(addr)}
-                                                    className={`p-4 rounded-2xl border text-xs transition cursor-pointer flex items-start justify-between gap-3 ${isSelected ? 'border-sky-500 bg-sky-50/60 shadow-xs' : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100'}`}
+                                                    className={`p-4 rounded-2xl border text-xs transition cursor-pointer flex items-start justify-between gap-3 ${
+                                                        isSelected ? 'border-sky-500 bg-sky-50/60 shadow-xs' : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100'
+                                                    }`}
                                                 >
                                                     <div>
                                                         <div className="font-bold text-slate-900 flex items-center gap-2 mb-1">
-                                                            {addr.recipient_name} ({addr.phone})
+                                                            <span>{addr.recipient_name} ({addr.phone})</span>
                                                             {addr.is_default && <span className="bg-sky-600 text-white text-[9px] px-2 py-0.5 rounded-full uppercase">Utama</span>}
                                                         </div>
                                                         <p className="text-slate-600 leading-relaxed">{addr.full_address}</p>
@@ -117,6 +141,7 @@ export default function Checkout({ auth, savedAddresses = [] }) {
                                 </div>
                             )}
 
+                            {/* Input Data Penerima */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-2">
                                 <div>
                                     <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Penerima</label>
@@ -162,6 +187,7 @@ export default function Checkout({ auth, savedAddresses = [] }) {
                             </div>
                         </div>
 
+                        {/* Bagian 2: Kurir & Metode Pembayaran */}
                         <div className="bg-white rounded-[2rem] p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
                             <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
                                 <Truck className="w-5 h-5 text-sky-600" />
@@ -190,7 +216,11 @@ export default function Checkout({ auth, savedAddresses = [] }) {
                                                 key={method}
                                                 type="button"
                                                 onClick={() => setData('payment_method', method)}
-                                                className={`p-3.5 rounded-2xl border text-center font-bold transition cursor-pointer ${data.payment_method === method ? 'border-sky-500 bg-sky-50 text-sky-700 shadow-xs' : 'border-slate-200 bg-slate-50/50 text-slate-700 hover:bg-slate-100'}`}
+                                                className={`p-3.5 rounded-2xl border text-center font-bold transition cursor-pointer ${
+                                                    data.payment_method === method 
+                                                        ? 'border-sky-500 bg-sky-50 text-sky-700 shadow-xs' 
+                                                        : 'border-slate-200 bg-slate-50/50 text-slate-700 hover:bg-slate-100'
+                                                }`}
                                             >
                                                 {method}
                                             </button>
@@ -198,6 +228,7 @@ export default function Checkout({ auth, savedAddresses = [] }) {
                                     </div>
                                 </div>
 
+                                {/* Informasi Pembayaran QRIS */}
                                 {data.payment_method === 'QRIS (Semua E-Wallet)' && (
                                     <div className="p-5 rounded-2xl bg-sky-50/50 border border-sky-200 flex flex-col items-center text-center space-y-3 animate-fade-in">
                                         <div className="flex items-center gap-2 text-sky-800 font-bold">
@@ -215,6 +246,7 @@ export default function Checkout({ auth, savedAddresses = [] }) {
                                     </div>
                                 )}
 
+                                {/* Informasi Pembayaran COD */}
                                 {data.payment_method === 'Cash On Delivery (COD)' && (
                                     <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 flex items-center gap-3 animate-fade-in text-amber-900">
                                         <Banknote className="w-6 h-6 text-amber-600 shrink-0" />
@@ -227,10 +259,12 @@ export default function Checkout({ auth, savedAddresses = [] }) {
                         </div>
                     </div>
 
+                    {/* Ringkasan Troli & Tombol Proses */}
                     <div className="lg:col-span-4">
                         <div className="bg-white rounded-[2rem] p-6 border border-slate-200 shadow-sm space-y-4 sticky top-28">
-                            <h2 className="text-sm font-heading font-bold uppercase text-slate-900 pb-3 border-b border-slate-100">
-                                Ringkasan Troli
+                            <h2 className="text-sm font-heading font-bold uppercase text-slate-900 pb-3 border-b border-slate-100 flex items-center gap-2">
+                                <Package className="w-4 h-4 text-sky-600" />
+                                <span>Ringkasan Troli</span>
                             </h2>
                             <div className="space-y-3 max-h-56 overflow-y-auto pr-1">
                                 {cart.map(item => (
@@ -265,7 +299,8 @@ export default function Checkout({ auth, savedAddresses = [] }) {
                                     disabled={processing}
                                     className="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3.5 rounded-full flex items-center justify-center gap-2 text-xs uppercase tracking-wider shadow-lg shadow-sky-600/30 transition cursor-pointer disabled:opacity-50"
                                 >
-                                    {processing ? 'Memproses Pesanan...' : 'Bayar & Proses Pesanan'} <ArrowRight className="w-4 h-4" />
+                                    <span>{processing ? 'Memproses Pesanan...' : 'Bayar & Proses Pesanan'}</span> 
+                                    <ArrowRight className="w-4 h-4" />
                                 </button>
                             </div>
                         </div>
