@@ -19,4 +19,10 @@ class Order extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    // --- TAMBAHKAN RELASI INI ---
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class);
+    }
 }

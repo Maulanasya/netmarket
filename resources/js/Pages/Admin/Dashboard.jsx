@@ -1,23 +1,85 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { 
-    LayoutDashboard, Package, ArrowLeft, LogOut, 
-    TrendingUp, ShoppingBag, Layers, Wifi, Menu, X, Eye, MapPin, Phone, Mail, User, Truck, ShieldAlert
+    LayoutDashboard, 
+    Package, 
+    ArrowLeft, 
+    LogOut, 
+    TrendingUp, 
+    ShoppingBag, 
+    Layers, 
+    Wifi, 
+    Menu, 
+    X, 
+    Eye, 
+    MapPin, 
+    Phone, 
+    Mail, 
+    User, 
+    Truck, 
+    Download, 
+    CheckCircle2, 
+    Lock 
 } from 'lucide-react';
+import Swal from 'sweetalert2';
 
 export default function Dashboard({ totalRevenue, totalOrders, totalProducts, recentOrders = [] }) {
     const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState(null);
+    const [trackingNumber, setTrackingNumber] = useState('');
 
+    // Inisialisasi data modal detail pesanan
+    const handleOpenModal = (order) => {
+        setSelectedOrder(order);
+        setTrackingNumber(order.tracking_number || '');
+    };
+
+    // Format angka ke mata uang Rupiah
     const formatRupiah = (val) => {
         return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val || 0);
     };
 
-    const handleStatusChange = (orderId, newStatus) => {
+    // Handler pembaruan status pesanan dan nomor resi pengiriman
+    const handleStatusChange = (orderId, newStatus, resi = null) => {
+        const currentOrder = recentOrders.find(o => o.id === orderId) || selectedOrder;
+        const finalResi = resi !== null ? resi : trackingNumber;
+
+        if (!currentOrder.tracking_number && !finalResi && ['shipping', 'completed'].includes(newStatus)) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Perhatian!',
+                text: 'Harap isi dan simpan Nomor Resi terlebih dahulu sebelum mengubah status pesanan!',
+                confirmButtonColor: '#0284c7', 
+            });
+            return;
+        }
+
         router.patch(`/admin/orders/${orderId}/status`, {
-            order_status: newStatus
+            order_status: newStatus,
+            tracking_number: finalResi
         }, {
             preserveScroll: true,
+            onSuccess: () => {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: 'Status & Nomor Resi berhasil diperbarui!',
+                    timer: 2000,
+                    showConfirmButton: false,
+                    position: 'top-end',
+                    toast: true
+                });
+                setSelectedOrder(null);
+            },
+            onError: (errors) => {
+                console.error(errors);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal!',
+                    text: errors.tracking_number || 'Gagal menyimpan. Periksa kembali inputan Anda.',
+                    confirmButtonColor: '#0284c7',
+                });
+            }
         });
     };
 
@@ -25,6 +87,7 @@ export default function Dashboard({ totalRevenue, totalOrders, totalProducts, re
         <div className="min-h-screen bg-[#F8FAFC] font-sans text-slate-800 flex flex-col md:flex-row selection:bg-sky-500 selection:text-white">
             <Head title="Panel Manajemen - NetMarket Admin" />
 
+            {/* Navbar Mobile */}
             <div className="md:hidden bg-[#0A1128] text-white p-4 flex items-center justify-between shadow-md">
                 <div className="flex items-center gap-2">
                     <Wifi className="w-5 h-5 text-sky-400" />
@@ -35,6 +98,7 @@ export default function Dashboard({ totalRevenue, totalOrders, totalProducts, re
                 </button>
             </div>
 
+            {/* Sidebar Navigasi Admin */}
             <aside className={`
                 fixed inset-y-0 left-0 z-50 w-64 bg-[#0A1128] text-white p-6 flex flex-col justify-between shadow-2xl border-r border-slate-800 transition-transform duration-300
                 md:translate-x-0 md:h-screen md:sticky md:top-0
@@ -80,14 +144,26 @@ export default function Dashboard({ totalRevenue, totalOrders, totalProducts, re
                 <div className="fixed inset-0 bg-black/60 z-40 md:hidden" onClick={() => setMobileSidebarOpen(false)} />
             )}
 
+            {/* Konten Utama Dashboard */}
             <main className="flex-1 p-4 sm:p-8 overflow-y-auto font-sans">
                 <div className="max-w-7xl mx-auto space-y-8">
+                    
+                    {/* Header Halaman & Tombol Ekspor */}
                     <div className="flex items-center justify-between pb-3 border-b-2 border-sky-600">
                         <h1 className="text-xl sm:text-2xl font-heading font-extrabold uppercase tracking-tight text-slate-900">
                             Ringkasan Transaksi & Penjualan
                         </h1>
+                        <div className="flex gap-2">
+                            <a 
+                                href="/admin/orders/export" 
+                                className="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition shadow-sm"
+                            >
+                                <Download className="w-4 h-4" /> Export Excel
+                            </a>
+                        </div>
                     </div>
 
+                    {/* Kartu Statistik Utama */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
                         <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
                             <div>
@@ -114,6 +190,7 @@ export default function Dashboard({ totalRevenue, totalOrders, totalProducts, re
                         </div>
                     </div>
 
+                    {/* Tabel Daftar Pesanan Terbaru */}
                     <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-8 space-y-4">
                         <h2 className="text-xs font-heading font-bold uppercase tracking-wider text-slate-900 pb-2 border-b border-slate-100">
                             Daftar Pesanan & Kontrol Status
@@ -133,38 +210,47 @@ export default function Dashboard({ totalRevenue, totalOrders, totalProducts, re
                                     {recentOrders.length === 0 ? (
                                         <tr><td colSpan={5} className="py-8 text-center text-slate-400 font-semibold">Belum ada transaksi pesanan.</td></tr>
                                     ) : (
-                                        recentOrders.map(o => (
-                                            <tr key={o.id} className="hover:bg-slate-50">
-                                                <td className="py-4 font-bold text-sky-600">{o.order_number}</td>
-                                                <td className="py-4 font-heading font-bold text-slate-900">{o.customer_name}</td>
-                                                <td className="py-4 text-slate-600">
-                                                    <div className="font-semibold text-slate-800 truncate max-w-[200px]">{o.shipping_courier}</div>
-                                                    <div className="text-[10px] text-slate-400">{o.payment_method}</div>
-                                                </td>
-                                                <td className="py-4 font-extrabold text-slate-900">{formatRupiah(o.total_amount)}</td>
-                                                <td className="py-4 text-right">
-                                                    <div className="inline-flex items-center justify-end gap-2 w-full">
-                                                        <select 
-                                                            value={o.order_status}
-                                                            onChange={(e) => handleStatusChange(o.id, e.target.value)}
-                                                            className="rounded-xl border-slate-200 text-xs py-1.5 px-3 font-bold bg-slate-50 focus:border-sky-500 focus:ring-sky-500 text-slate-700 cursor-pointer shadow-xs"
-                                                        >
-                                                            <option value="new">Baru / Pending</option>
-                                                            <option value="processing">Sedang Dikemas</option>
-                                                            <option value="shipping">Sedang Dikirim (GPS Live)</option>
-                                                            <option value="completed">Sudah Sampai (Selesai)</option>
-                                                        </select>
-                                                        
-                                                        <button 
-                                                            onClick={() => setSelectedOrder(o)}
-                                                            className="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl inline-flex items-center gap-1 font-bold text-[11px] shadow-sm cursor-pointer transition shrink-0"
-                                                        >
-                                                            <Eye className="w-3.5 h-3.5" /> Detail
-                                                        </button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        ))
+                                        recentOrders.map(o => {
+                                            const isResiEmpty = !o.tracking_number;
+                                            return (
+                                                <tr key={o.id} className="hover:bg-slate-50">
+                                                    <td className="py-4 font-bold text-sky-600">{o.order_number}</td>
+                                                    <td className="py-4 font-heading font-bold text-slate-900">{o.customer_name}</td>
+                                                    <td className="py-4 text-slate-600">
+                                                        <div className="font-semibold text-slate-800 truncate max-w-[200px]">{o.shipping_courier}</div>
+                                                        <div className="text-[10px] text-slate-400">{o.payment_method}</div>
+                                                    </td>
+                                                    <td className="py-4 font-extrabold text-slate-900">{formatRupiah(o.total_amount)}</td>
+                                                    <td className="py-4 text-right">
+                                                        <div className="inline-flex items-center justify-end gap-2 w-full">
+                                                            <select 
+                                                                value={o.order_status}
+                                                                disabled={isResiEmpty}
+                                                                onChange={(e) => handleStatusChange(o.id, e.target.value)}
+                                                                title={isResiEmpty ? "Isi nomor resi terlebih dahulu di menu Detail" : ""}
+                                                                className={`rounded-xl border-slate-200 text-xs py-1.5 px-3 font-bold shadow-xs ${
+                                                                    isResiEmpty 
+                                                                        ? 'bg-slate-200 text-slate-400 cursor-not-allowed opacity-75' 
+                                                                        : 'bg-slate-50 text-slate-700 cursor-pointer focus:border-sky-500 focus:ring-sky-500'
+                                                                }`}
+                                                            >
+                                                                <option value="new">Baru / Pending</option>
+                                                                <option value="processing">Sedang Dikemas</option>
+                                                                <option value="shipping">Sedang Dikirim</option>
+                                                                <option value="completed">Sudah Sampai (Selesai)</option>
+                                                            </select>
+                                                            
+                                                            <button 
+                                                                onClick={() => handleOpenModal(o)}
+                                                                className="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl inline-flex items-center gap-1 font-bold text-[11px] shadow-sm cursor-pointer transition shrink-0"
+                                                            >
+                                                                <Eye className="w-3.5 h-3.5" /> Detail
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })
                                     )}
                                 </tbody>
                             </table>
@@ -173,6 +259,7 @@ export default function Dashboard({ totalRevenue, totalOrders, totalProducts, re
                 </div>
             </main>
 
+            {/* Modal Detail Transaksi */}
             {selectedOrder && (
                 <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
                     <div className="bg-white rounded-[2rem] max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-6">
@@ -186,6 +273,46 @@ export default function Dashboard({ totalRevenue, totalOrders, totalProducts, re
                             </button>
                         </div>
 
+                        {/* Kotak Input Nomor Resi Pengiriman */}
+                        <div className="bg-sky-50 p-4 rounded-2xl border border-sky-100 space-y-2">
+                            <label className="block text-xs font-bold text-sky-900 uppercase tracking-wider flex items-center gap-1.5">
+                                {selectedOrder.tracking_number ? <Lock className="w-3.5 h-3.5 text-emerald-600" /> : <Truck className="w-3.5 h-3.5 text-sky-600" />}
+                                <span>Nomor Resi Pengiriman {selectedOrder.tracking_number && <span className="text-emerald-600 font-normal">(Terkunci / Sudah Terisi)</span>}</span>
+                            </label>
+                            <div className="flex gap-2">
+                                <input 
+                                    type="text" 
+                                    value={trackingNumber}
+                                    readOnly={Boolean(selectedOrder.tracking_number)}
+                                    onChange={(e) => setTrackingNumber(e.target.value)}
+                                    placeholder="Masukkan No. Resi Ekspedisi (Cth: JNE123456)"
+                                    className={`flex-1 rounded-xl border-slate-200 text-xs px-3.5 py-2 font-medium ${
+                                        selectedOrder.tracking_number 
+                                            ? 'bg-slate-200 text-slate-500 cursor-not-allowed select-none' 
+                                            : 'bg-white focus:border-sky-500 focus:ring-sky-500'
+                                    }`}
+                                />
+                                {!selectedOrder.tracking_number ? (
+                                    <button 
+                                        type="button"
+                                        onClick={() => handleStatusChange(selectedOrder.id, selectedOrder.order_status, trackingNumber)}
+                                        className="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-xl text-xs font-bold uppercase transition shadow-sm cursor-pointer"
+                                    >
+                                        Simpan Resi
+                                    </button>
+                                ) : (
+                                    <div className="bg-emerald-100 text-emerald-700 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1">
+                                        <CheckCircle2 className="w-3.5 h-3.5" />
+                                        <span>Sudah Disimpan</span>
+                                    </div>
+                                )}
+                            </div>
+                            {selectedOrder.tracking_number && (
+                                <p className="text-[11px] text-slate-500 italic">Nomor resi pengiriman yang sah telah tersimpan dan dikunci secara permanen demi keamanan data logistik.</p>
+                            )}
+                        </div>
+
+                        {/* Informasi Pembeli & Pengiriman */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                             <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-2">
                                 <div className="font-bold text-slate-400 uppercase text-[10px]">Informasi Pembeli</div>
@@ -204,6 +331,7 @@ export default function Dashboard({ totalRevenue, totalOrders, totalProducts, re
                             </div>
                         </div>
 
+                        {/* Daftar Produk */}
                         <div className="space-y-3">
                             <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">Daftar Produk yang Dibeli:</div>
                             <div className="space-y-2">
@@ -221,6 +349,7 @@ export default function Dashboard({ totalRevenue, totalOrders, totalProducts, re
                             </div>
                         </div>
 
+                        {/* Rincian Pembayaran & Bukti Transfer */}
                         <div className="pt-4 border-t border-slate-100 space-y-2 text-xs">
                             <div className="flex justify-between text-slate-600">
                                 <span>Metode Pembayaran:</span>
@@ -230,6 +359,29 @@ export default function Dashboard({ totalRevenue, totalOrders, totalProducts, re
                                 <span>Status Pembayaran:</span>
                                 <span className="font-bold uppercase text-emerald-600">{selectedOrder.payment_status}</span>
                             </div>
+
+                            {selectedOrder.payment_method && selectedOrder.payment_method.toLowerCase().includes('transfer') && (
+                                <div className="flex justify-between items-center text-slate-600 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                                    <span className="font-bold">Bukti Transfer Customer:</span>
+                                    <div>
+                                        {selectedOrder.proof_of_payment ? (
+                                            <a 
+                                                href={`/storage/${selectedOrder.proof_of_payment}`} 
+                                                target="_blank" 
+                                                rel="noopener noreferrer" 
+                                                className="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 rounded-xl font-bold uppercase text-[10px] tracking-wider transition inline-flex items-center gap-1 shadow-xs"
+                                            >
+                                                Lihat Bukti Transfer
+                                            </a>
+                                        ) : (
+                                            <span className="text-amber-600 font-bold text-[11px] bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+                                                Belum Unggah Bukti
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+
                             <div className="flex justify-between text-sm font-black text-slate-900 pt-2 border-t border-dashed border-slate-200">
                                 <span>Total Keseluruhan (Termasuk Ongkir):</span>
                                 <span className="text-sky-600">{formatRupiah(selectedOrder.total_amount)}</span>

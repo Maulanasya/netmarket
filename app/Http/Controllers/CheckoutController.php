@@ -13,17 +13,23 @@ use Inertia\Response;
 
 class CheckoutController extends Controller
 {
+    /**
+     * Menampilkan halaman checkout beserta daftar alamat tersimpan milik pengguna (jika sudah masuk).
+     */
     public function index(): Response
-{
-    $addresses = Auth::check() 
-        ? UserAddress::where('user_id', Auth::id())->latest()->get()
-        : collect();
+    {
+        $addresses = Auth::check() 
+            ? UserAddress::where('user_id', Auth::id())->latest()->get()
+            : collect();
 
-    return Inertia::render('Storefront/Checkout', [
-        'savedAddresses' => $addresses, 
-    ]);
-}
+        return Inertia::render('Storefront/Checkout', [
+            'savedAddresses' => $addresses, 
+        ]);
+    }
 
+    /**
+     * Memproses data pesanan baru dari keranjang belanja dan menyimpannya ke database.
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -39,8 +45,10 @@ class CheckoutController extends Controller
             'total_amount' => 'required|numeric',
         ]);
 
+        // Generate nomor order unik berformat string acak
         $orderNumber = 'ORD-' . strtoupper(Str::random(8));
 
+        // Buat data transaksi utama pesanan
         $order = Order::create([
             'order_number' => $orderNumber,
             'user_id' => Auth::id() ?? null,
@@ -57,6 +65,7 @@ class CheckoutController extends Controller
             'total_amount' => $validated['total_amount'],
         ]);
 
+        // Simpan setiap produk ke dalam tabel detail item pesanan (order_items)
         foreach ($validated['cart'] as $item) {
             OrderItem::create([
                 'order_id' => $order->id,
@@ -71,6 +80,9 @@ class CheckoutController extends Controller
         return redirect()->route('order.success', ['orderNumber' => $orderNumber]);
     }
 
+    /**
+     * Menampilkan halaman sukses setelah pesanan berhasil dibuat.
+     */
     public function success(string $orderNumber): Response
     {
         $order = Order::where('order_number', $orderNumber)->with('orderItems')->firstOrFail();

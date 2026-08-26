@@ -14,6 +14,9 @@ use Inertia\Response;
 
 class ProfileController extends Controller
 {
+    /**
+     * Menampilkan halaman penguntingan profil beserta daftar alamat pengguna.
+     */
     public function edit(Request $request): Response
     {
         return Inertia::render('Profile/Edit', [
@@ -23,6 +26,9 @@ class ProfileController extends Controller
         ]);
     }
 
+    /**
+     * Memperbarui informasi profil (nama, email, dan nomor telepon) pengguna.
+     */
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -33,6 +39,7 @@ class ProfileController extends Controller
 
         $request->user()->fill($validated);
 
+        // Reset verifikasi email jika alamat email mengalami perubahan
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;
         }
@@ -42,6 +49,9 @@ class ProfileController extends Controller
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
 
+    /**
+     * Menghapus akun pengguna secara permanen dan mengakhiri sesi aktif.
+     */
     public function destroy(Request $request): RedirectResponse
     {
         $request->validate([

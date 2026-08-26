@@ -1,22 +1,38 @@
 import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { 
-    Search, ShoppingBag, ShieldCheck, 
-    Truck, RotateCcw, Star, ChevronRight, ChevronLeft,
-    X, ArrowRight, LogOut,
-    Wifi, MessageSquare, User, Menu,
-    HelpCircle, Flame, ShieldAlert, Package, Clock
+    Search, 
+    ShoppingBag, 
+    ShieldCheck, 
+    Truck, 
+    RotateCcw, 
+    Star, 
+    ChevronRight, 
+    ChevronLeft, 
+    ArrowRight, 
+    LogOut, 
+    Wifi, 
+    MessageSquare, 
+    User, 
+    HelpCircle, 
+    Flame, 
+    ShieldAlert, 
+    Package, 
+    Clock, 
+    Layers, 
+    CheckCircle2 
 } from 'lucide-react';
 import { useCart } from '@/Contexts/CartContext';
 
 export default function Home({ auth, categories = [], flashSaleProducts = [], featuredProducts = [], allProducts = [] }) {
-    const { cart, totalCount, subtotal } = useCart();
+    const { totalCount, subtotal } = useCart();
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('all');
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     const isAdmin = auth?.user?.role === 'admin';
 
+    // Data slider banner utama
     const heroSlides = [
         {
             tag: 'CORE TRANSCEIVER 2026',
@@ -35,8 +51,10 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
             slug: 'mikrotik-hex-rb750gr3'
         }
     ];
+    
     const [currentSlide, setCurrentSlide] = useState(0);
 
+    // Efek transisi otomatis untuk slider hero
     useEffect(() => {
         const slideInterval = setInterval(() => {
             setCurrentSlide(prev => (prev === heroSlides.length - 1 ? 0 : prev + 1));
@@ -45,14 +63,17 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
         return () => clearInterval(slideInterval);
     }, [heroSlides.length]);
 
+    // Format angka ke mata uang Rupiah
     const formatRupiah = (val) => {
         return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val || 0);
     };
 
+    // Handler proses keluar sesi (logout)
     const handleLogout = () => {
         router.post('/logout');
     };
 
+    // Handler gulir halaman halus (smooth scroll)
     const handleSmoothScroll = (e, targetId) => {
         e.preventDefault();
         setMobileMenuOpen(false);
@@ -66,6 +87,7 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
         }
     };
 
+    // Filter produk berdasarkan pencarian dan kategori yang dipilih
     const filteredProducts = (allProducts || []).filter(p => {
         const matchesCategory = selectedCategory === 'all' || p.category_id === Number(selectedCategory);
         const matchesSearch = p.title.toLowerCase().includes(searchQuery.toLowerCase());
@@ -76,7 +98,10 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
         <div className="min-h-screen flex flex-col bg-[#F8FAFC] font-sans text-slate-800 antialiased selection:bg-sky-500 selection:text-white relative overflow-x-hidden">
             <Head title="NetMarket - Spesialis Perangkat Jaringan & Fiber Optic" />
 
-            <div className="fixed top-4 left-0 right-0 z-50 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pointer-events-none transition-all duration-300">
+            {/* Navigasi Header Utama (Floating Navbar) */}
+            <header className="fixed top-4 left-0 right-0 z-50 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pointer-events-none transition-all duration-300">
+                
+                {/* Navbar Desktop */}
                 <nav className="hidden md:flex pointer-events-auto bg-white/95 backdrop-blur-2xl text-slate-800 rounded-full px-6 py-3 shadow-2xl items-center justify-between text-xs font-semibold border border-white/60 relative">
                     <div className="flex items-center gap-3.5 text-[11px] text-slate-600 font-sans">
                         <div className="flex items-center gap-1.5 font-medium text-slate-700">
@@ -139,6 +164,7 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
                     </div>
                 </nav>
 
+                {/* Navbar Mobile */}
                 <nav className="flex md:hidden pointer-events-auto bg-white/95 backdrop-blur-xl text-slate-800 rounded-2xl px-4 py-3 shadow-xl items-center justify-between border border-white/60">
                     <Link href="/" className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-xl bg-sky-600 text-white flex items-center justify-center font-black">
@@ -172,6 +198,7 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
                     </div>
                 </nav>
 
+                {/* Menu Dropdown Mobile */}
                 {mobileMenuOpen && (
                     <div className="md:hidden pointer-events-auto mt-3 bg-white rounded-2xl p-4 shadow-xl text-slate-800 text-xs font-semibold space-y-3 border border-slate-200 font-sans animate-fade-in origin-top">
                         {auth?.user ? (
@@ -228,8 +255,9 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
                         </div>
                     </div>
                 )}
-            </div>
+            </header>
 
+            {/* Bagian Hero & Banner Slider */}
             <div className="bg-gradient-to-b from-[#0A1128] via-[#101F42] to-[#0A1128] text-white pt-24 pb-28 sm:pb-36 lg:pb-44 relative overflow-hidden">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-30">
                     <div className="hidden md:flex items-center justify-center gap-8 text-xs font-heading font-bold uppercase tracking-wider text-slate-300 pt-2 mb-4">
@@ -322,6 +350,7 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
                     </div>
                 </div>
 
+                {/* Efek Ombak Transisi */}
                 <div className="w-full overflow-hidden leading-none z-25 absolute bottom-0 left-0 right-0 pointer-events-none">
                     <svg className="block w-[200%] h-16 sm:h-24 text-[#F8FAFC] animate-wave" viewBox="0 0 2880 120" preserveAspectRatio="none">
                         <path d="M0,30 C360,90 720,120 1080,60 C1440,0 1800,0 2160,50 C2520,100 2700,80 2880,40 L2880,120 L0,120 Z" fill="currentColor" />
@@ -329,6 +358,7 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
                 </div>
             </div>
 
+            {/* Bagian Keunggulan Toko */}
             <section id="keunggulan" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 mb-8 w-full relative z-30 font-sans">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
                     <div className="bg-sky-600 text-white p-5 sm:p-6 rounded-3xl shadow-md flex items-center gap-4 transition duration-300 hover:-translate-y-1">
@@ -355,6 +385,7 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
                 </div>
             </section>
 
+            {/* Bagian Flash Deals */}
             <section id="flash-deal" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 w-full font-sans">
                 <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-3 border-b border-slate-100">
@@ -383,7 +414,7 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
                                             <img src={p.image_url} alt="" className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                                         </Link>
                                         <span className="absolute top-2 left-2 bg-rose-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase shadow-xs">
-                                            HEMAT {p.discount_percent}%
+                                            Hemat {p.discount_percent}%
                                         </span>
                                     </div>
 
@@ -402,8 +433,16 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
 
                                 <div className="pt-3 border-t border-slate-200/80">
                                     <div className="flex items-baseline gap-2 mb-3">
-                                        <span className="text-sm font-extrabold text-slate-900 tracking-tight">{formatRupiah(p.price)}</span>
-                                        {p.original_price && (
+                                        <div className="text-sm font-extrabold text-slate-900 tracking-tight">
+                                            {p.variants && p.variants.length > 0 ? (
+                                                <span className="text-xs font-bold text-slate-700">
+                                                    Mulai <strong className="text-slate-900">{formatRupiah(Math.min(...p.variants.map(v => v.price)))}</strong>
+                                                </span>
+                                            ) : (
+                                                formatRupiah(p.price)
+                                            )}
+                                        </div>
+                                        {p.original_price && !p.variants?.length && (
                                             <span className="text-[10px] text-slate-400 line-through font-normal">{formatRupiah(p.original_price)}</span>
                                         )}
                                     </div>
@@ -418,8 +457,11 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
                 </div>
             </section>
 
+            {/* Bagian Utama Katalog & Filter Samping */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1 mb-16 font-sans">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    
+                    {/* Sidebar Pencarian & Kategori */}
                     <aside className="lg:col-span-3 space-y-6">
                         <div className="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-slate-200">
                             <div className="relative">
@@ -435,20 +477,21 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
                         </div>
 
                         <div className="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-slate-200">
-                            <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-slate-900 mb-3 pb-2 border-b border-slate-100">
-                                Kategori Perangkat
+                            <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-slate-900 mb-3 pb-2 border-b border-slate-100 flex items-center gap-1.5">
+                                <Layers className="w-3.5 h-3.5 text-sky-600" />
+                                <span>Kategori Perangkat</span>
                             </h3>
                             <ul className="space-y-1 text-xs">
                                 <li>
                                     <button onClick={() => setSelectedCategory('all')} className={`w-full text-left py-2 px-3 rounded-xl transition flex justify-between cursor-pointer ${selectedCategory === 'all' ? 'text-sky-600 font-bold bg-sky-50' : 'text-slate-600 hover:bg-slate-50'}`}>
-                                        <span>• Semua Kategori</span>
+                                        <span>Semua Kategori</span>
                                         <span className="text-[10px] text-slate-400">({allProducts.length})</span>
                                     </button>
                                 </li>
                                 {categories.map(c => (
                                     <li key={c.id}>
                                         <button onClick={() => setSelectedCategory(String(c.id))} className={`w-full text-left py-2 px-3 rounded-xl transition cursor-pointer ${selectedCategory === String(c.id) ? 'text-sky-600 font-bold bg-sky-50' : 'text-slate-600 hover:bg-slate-50'}`}>
-                                            • {c.name}
+                                            <span>{c.name}</span>
                                         </button>
                                     </li>
                                 ))}
@@ -475,6 +518,7 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
                         </div>
                     </aside>
 
+                    {/* Grid Produk Katalog */}
                     <main id="katalog" className="lg:col-span-9 space-y-8">
                         <div>
                             <div className="flex items-center justify-between mb-4 pb-2 border-b-2 border-sky-600">
@@ -511,7 +555,15 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
                                         </div>
 
                                         <div className="pt-3 border-t border-slate-100">
-                                            <div className="text-sm font-extrabold text-slate-900 mb-3 tracking-tight">{formatRupiah(p.price)}</div>
+                                            <div className="text-sm font-extrabold text-slate-900 mb-3 tracking-tight">
+                                                {p.variants && p.variants.length > 0 ? (
+                                                    <span className="text-xs font-bold text-slate-700">
+                                                        Mulai <strong className="text-slate-900">{formatRupiah(Math.min(...p.variants.map(v => v.price)))}</strong>
+                                                    </span>
+                                                ) : (
+                                                    formatRupiah(p.price)
+                                                )}
+                                            </div>
                                             <div className="grid grid-cols-1 text-center text-xs">
                                                 <Link href={`/product/${p.slug}`} className="bg-slate-900 hover:bg-sky-600 text-white font-semibold py-2.5 rounded-full transition block">Lihat Detail Produk</Link>
                                             </div>
@@ -524,6 +576,7 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
                 </div>
             </div>
 
+            {/* Bagian FAQ & Bantuan */}
             <section id="faq" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16 w-full font-sans">
                 <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-sm">
                     <div className="flex items-center gap-3 mb-6 pb-3 border-b border-slate-100">
@@ -559,6 +612,7 @@ export default function Home({ auth, categories = [], flashSaleProducts = [], fe
                 </div>
             </section>
 
+            {/* Footer */}
             <div className="w-full overflow-hidden leading-none z-20 relative -mb-1 pointer-events-none">
                 <svg className="block w-[200%] h-16 sm:h-24 text-[#0A1128] animate-wave" viewBox="0 0 2880 120" preserveAspectRatio="none">
                     <path d="M0,30 C360,90 720,120 1080,60 C1440,0 1800,0 2160,50 C2520,100 2700,80 2880,40 L2880,120 L0,120 Z" fill="currentColor" />

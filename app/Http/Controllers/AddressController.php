@@ -7,9 +7,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
-
 class AddressController extends Controller
 {
+    /**
+     * Menyimpan data alamat pengiriman baru milik pengguna.
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -23,9 +25,11 @@ class AddressController extends Controller
 
         $userId = Auth::id();
 
+        // Jadikan alamat utama secara otomatis jika ini adalah alamat pertama pengguna
         $isFirst = UserAddress::where('user_id', $userId)->count() === 0;
         $isDefault = $request->boolean('is_default') || $isFirst;
 
+        // Nonaktifkan status utama pada alamat lain jika alamat baru diset sebagai utama
         if ($isDefault) {
             UserAddress::where('user_id', $userId)->update(['is_default' => false]);
         }
@@ -43,6 +47,9 @@ class AddressController extends Controller
         return redirect()->back()->with('success', 'Alamat berhasil ditambahkan.');
     }
 
+    /**
+     * Memperbarui data alamat pengiriman yang sudah ada.
+     */
     public function update(Request $request, $id)
     {
         $address = UserAddress::where('user_id', Auth::id())->findOrFail($id);
@@ -56,6 +63,7 @@ class AddressController extends Controller
             'is_default' => 'nullable|boolean',
         ]);
 
+        // Jika alamat ini diatur sebagai utama, nonaktifkan status utama alamat lainnya
         if ($request->boolean('is_default')) {
             UserAddress::where('user_id', Auth::id())->update(['is_default' => false]);
         }
@@ -65,6 +73,9 @@ class AddressController extends Controller
         return redirect()->back()->with('success', 'Alamat berhasil diperbarui.');
     }
 
+    /**
+     * Mengatur alamat tertentu sebagai alamat utama pengiriman.
+     */
     public function setDefault($id)
     {
         UserAddress::where('user_id', Auth::id())->update(['is_default' => false]);
@@ -73,24 +84,32 @@ class AddressController extends Controller
         return redirect()->back()->with('success', 'Alamat utama berhasil diubah.');
     }
 
+    /**
+     * Menghapus alamat dari buku alamat pengguna.
+     */
     public function destroy($id)
     {
         UserAddress::where('user_id', Auth::id())->where('id', $id)->delete();
         return redirect()->back()->with('success', 'Alamat berhasil dihapus.');
     }
 
+    /**
+     * Menampilkan form untuk menambah alamat baru.
+     */
+    public function create()
+    {
+        return Inertia::render('Profile/AddressForm');
+    }
 
-public function create()
-{
-    return Inertia::render('Profile/AddressForm');
-}
+    /**
+     * Menampilkan form untuk mengedit alamat yang sudah ada.
+     */
+    public function edit($id)
+    {
+        $address = UserAddress::where('user_id', Auth::id())->findOrFail($id);
 
-public function edit($id)
-{
-    $address = UserAddress::where('user_id', Auth::id())->findOrFail($id);
-
-    return Inertia::render('Profile/AddressForm', [
-        'address' => $address
-    ]);
-}
+        return Inertia::render('Profile/AddressForm', [
+            'address' => $address
+        ]);
+    }
 }
